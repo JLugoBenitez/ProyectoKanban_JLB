@@ -1,0 +1,113 @@
+@if (dataService.activeBoard(); as board) {
+  <div class="board-wrapper">
+    <div class="board-header">
+      <h2>{{ board.name }}</h2>
+      <div class="board-actions" style="display: flex; gap: 12px;">
+        <button class="btn-glass primary" (click)="openNewTaskModal()">
+          + Añadir Tarea
+        </button>
+        <button *ngIf="board.columns.length < 5" class="btn-glass" (click)="showNewColumnModal = true">
+          + Añadir Columna
+        </button>
+      </div>
+    </div>
+
+    <div class="board-columns" cdkDropListGroup>
+      @for (column of board.columns; track column.id) {
+        <div class="column-glass">
+          <div class="column-header">
+            <h3>{{ column.name }}</h3>
+            <span class="task-count">{{ column.tasks.length }}</span>
+          </div>
+
+          <div 
+            class="task-list"
+            cdkDropList
+            [cdkDropListData]="column.tasks"
+            (cdkDropListDropped)="drop($event)">
+            
+            @for (task of column.tasks; track task.id) {
+              <div class="task-card" cdkDrag>
+                <div class="task-card-header">
+                  <h4>{{ task.title }}</h4>
+                  <button class="btn-delete" (click)="deleteTask(column.id, task.id)">×</button>
+                </div>
+                <p class="task-desc">{{ task.description }}</p>
+                <div class="task-footer">
+                  <span class="task-hours">⏱ {{ task.estimatedHours }}h</span>
+                  <span class="task-user">👤 {{ getUserName(task.userId) }}</span>
+                </div>
+              </div>
+            }
+            @if (column.tasks.length === 0) {
+              <div class="empty-state">Arrastra una tarea aquí</div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Modal New Task -->
+  @if (showNewTaskModal) {
+    <div class="modal-backdrop">
+      <div class="modal-glass">
+        <h3>Nueva Tarea</h3>
+        <div class="form-group">
+          <label>Título</label>
+          <input type="text" [(ngModel)]="newTaskTitle" class="input-glass">
+        </div>
+        <div class="form-group">
+          <label>Descripción</label>
+          <textarea [(ngModel)]="newTaskDesc" class="input-glass" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Estimación (Horas)</label>
+          <input type="number" [(ngModel)]="newTaskHours" class="input-glass" min="1">
+        </div>
+        <div class="form-group">
+          <label>Columna</label>
+          <select [(ngModel)]="selectedColumnId" class="select-glass" style="width: 100%;">
+            @for (column of board.columns; track column.id) {
+              <option [value]="column.id">{{ column.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Asignar Usuario</label>
+          <select [(ngModel)]="newTaskUserId" class="select-glass" style="width: 100%;">
+            <option value="">Sin asignar</option>
+            @for (user of dataService.users(); track user.id) {
+              <option [value]="user.id">{{ user.name }} {{ user.surnames }}</option>
+            }
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-glass secondary" (click)="showNewTaskModal = false">Cancelar</button>
+          <button class="btn-glass primary" (click)="createNewTask()">Crear</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal New Column -->
+  @if (showNewColumnModal) {
+    <div class="modal-backdrop">
+      <div class="modal-glass">
+        <h3>Nueva Columna</h3>
+        <div class="form-group">
+          <label>Nombre de la columna</label>
+          <input type="text" [(ngModel)]="newColumnName" class="input-glass" (keyup.enter)="createNewColumn()">
+        </div>
+        <div class="modal-actions">
+          <button class="btn-glass secondary" (click)="showNewColumnModal = false">Cancelar</button>
+          <button class="btn-glass primary" (click)="createNewColumn()">Añadir</button>
+        </div>
+      </div>
+    </div>
+  }
+} @else {
+  <div class="empty-board-msg">
+    <h2>No hay tableros seleccionados o creados.</h2>
+  </div>
+}

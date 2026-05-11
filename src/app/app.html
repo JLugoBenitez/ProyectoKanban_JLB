@@ -1,0 +1,49 @@
+<div class="app-container"
+  [style.backgroundImage]="dataService.activeBoard()?.backgroundImage?.startsWith('http') ? 'url(' + dataService.activeBoard()?.backgroundImage + ')' : dataService.activeBoard()?.backgroundImage">
+  <div class="background-overlay"></div>
+
+  <nav class="glass-navbar">
+    <div class="nav-brand">
+      <span class="icon">✨</span> Kanban Javier Lugo
+    </div>
+
+    <div class="nav-links">
+      <a routerLink="/board" routerLinkActive="active" class="nav-link">Tableros</a>
+      <a routerLink="/users" routerLinkActive="active" class="nav-link">Usuarios</a>
+    </div>
+
+    <div class="board-selector">
+      <select [ngModel]="dataService.activeBoardId()" (ngModelChange)="dataService.activeBoardId.set($event)"
+        class="select-glass">
+        @for (board of dataService.boards(); track board.id) {
+        <option [value]="board.id">{{ board.name }}</option>
+        }
+      </select>
+      <button class="btn-glass" (click)="showNewBoardModal = true">+ Nuevo Tablero</button>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+
+  @if (showNewBoardModal) {
+  <div class="modal-backdrop">
+    <div class="modal-glass">
+      <h3>Crear Nuevo Tablero</h3>
+      <div class="form-group">
+        <label>Nombre del tablero</label>
+        <input type="text" [(ngModel)]="newBoardName" placeholder="Ej: Proyecto X" class="input-glass">
+      </div>
+      <div class="form-group">
+        <label>Imagen de fondo (URL)</label>
+        <input type="text" [(ngModel)]="newBoardImage" placeholder="Dejar en blanco para default" class="input-glass">
+      </div>
+      <div class="modal-actions">
+        <button class="btn-glass secondary" (click)="showNewBoardModal = false">Cancelar</button>
+        <button class="btn-glass primary" (click)="createNewBoard()">Crear</button>
+      </div>
+    </div>
+  </div>
+  }
+</div>
